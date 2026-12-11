@@ -1,0 +1,270 @@
+\documentclass[aps,prl,twocolumn,superscriptaddress,nofootinbib,longbibliography]{revtex4-2}
+\usepackage{amsmath,amssymb,bm,graphicx,booktabs,dcolumn,xcolor}
+\usepackage[utf8]{inputenc}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[bottom]{footmisc}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage{dcolumn}
+\usepackage{xcolor}
+\definecolor{crimson}{rgb}{0.86,0.08,0.24}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=false,       
+    citebordercolor=green,  
+    linkbordercolor=red!80!black,
+    urlbordercolor=teal,
+    pdfborder={0 0 1},       
+}
+\newcommand{\LAI}{\mathcal{L}_{\mathrm{AI}}}
+\newcommand{\Ldata}{\mathcal{L}_{\mathrm{data}}}
+\newcommand{\Lhh}{\mathcal{L}_{\mathrm{HH}}}
+\newcommand{\Ltop}{\mathcal{L}_{\mathrm{top}}}
+\newcommand{\Eneg}{E_{\mathrm{neg}}}
+\newcommand{\ECas}{E_{\mathrm{Cas}}}
+\newcommand{\Emin}{E_{\min}}
+\newcommand{\lP}{\ell_{\mathrm P}}
+\begin{document}
+
+\title{Neural Loss Function For Lattice Enumeration and Vacuum Selection on a Calabi-Yau Threefold}
+\author{Ahmed Ali}
+\email[Correspondence: ]{ahmed.ali.mpi@hotmail.com}
+\affiliation{%
+    Current Research Affiliate in 
+    Quantum Gravity and Cosmology\\50674 Cologne, North Rhine-Westphalia, DE.}
+\thanks
+{$^{1}$ \quad Former Researcher at Max-Planck-Institut für Physik, \\ Boltzmannstraße 8, 85748 Garching bei München, DE \\ORCID: \href{https://orcid.org/0009-0007-8516-2621}{0009-0007-8516-2621}}
+\begin{abstract}
+We construct a loss function for neural vacuum selection in flux compactifications whose four terms are a likelihood over twelve observables, the no-boundary weight of the flux configuration, a hinge on the Casimir energy of the stabilised foam cell, and a penalty that fixes an integer homotopy label. The flux data are the six integral Ramond-Ramond quanta of a threefold with Hodge numbers $(h^{1,1},h^{2,1})=(2,482)$ and $\chi=-960$, subject to the tadpole bound $N_{\rm flux}\le|\chi|/24=40$. The admissible lattice contains $347\,313$ points and is enumerated exactly, so that every learned result is tested against complete ground truth. A neural surrogate trained on $3600$ solutions of the Boltzmann equation selects the vacua with precision $1.00$ and recall $0.875$, and a natural-gradient search driven by the same loss reaches the vacuum basin from $300$ of $300$ random starts in a median of three iterations, where plain gradient descent over a scan of step sizes reaches it from at most $2$ of $60$ starts in $80$ iterations.
+\end{abstract}
+
+\pacs{11.25.Mj, 11.25.Tq, 07.05.Mh, 98.80.Cq, 14.80.-j}
+
+\keywords{%
+          string landscape, flux compactification, vacuum selection,
+          Casimir energy, quantum natural gradient, Physics-informed loss function, 11D supergravity, Hodge numbers (h11, h21), Bianchi identities, Topological charge}
+
+
+\maketitle
+
+
+\textit{Introduction.}Flux compactifications of string and M theory produce a discretuum of effective theories~\cite{Bousso2000,Douglas2003,Denef2004}. Each member is labelled by integer flux quanta constrained by tadpole cancellation, and the moduli are fixed by the fluxes and by non-perturbative terms~\cite{GKP2002,KKLT2003}. No equation of motion distinguishes one member from another, and the resulting loss of predictive power has been answered by anthropic selection~\cite{Weinberg1987}. A sharper answer is available whenever the observables of a candidate vacuum can be computed, because a selection functional can then be minimised over the lattice. Rare vacua with small flux superpotential show that such a search is productive~\cite{Demirtas2020}.
+
+Machine learning has been applied to this search as regression of geometric and phenomenological data~\cite{He2017,Carifio2017}, as genetic optimisation~\cite{Abel2014}, as reinforcement learning~\cite{Halverson2019}, and as data science on the Calabi--Yau databases~\cite{Ruehle2020}. Physics-informed networks place a residual of the governing equations in the loss~\cite{Raissi2019}. The conditions that separate a consistent vacuum from a configuration that merely fits data, namely the sign of the vacuum energy, the integrality of a topological charge, and the weight of the flux sector in the quantum state of the universe, are algebraic and discrete, and they enter our loss as primary terms. Several of them coincide with swampland criteria~\cite{Vafa2005,Palti2019}.
+
+The observables we match come from a dark sector whose lightest states form a baryon octet with the Gell-Mann--Okubo mass structure~\cite{GellMann1962,Okubo1962}. Its self-interaction cross section, relic abundance and spectral ratios are the quantities probed by halo structure~\cite{Tulin2018,Spergel2000,Bullock2017} and by the cosmic microwave background~\cite{Planck2020}. A vacuum is accepted when all twelve are reproduced within their uncertainties.
+
+\textit{Flux lattice and tadpole.} We take $(h^{1,1},h^{2,1})=(2,482)$, so that $\chi=2(h^{1,1}-h^{2,1})=-960$. The $482$ complex-structure moduli are fixed by three-form flux and decouple from the dark sector. The remaining Kähler data are controlled by the even-degree Ramond-Ramond fluxes, whose number is $2h^{1,1}+2=6$~\cite{Grimm2005,DeWolfe2005}. The flux vector $N\in\mathbb Z^6$ obeys the tadpole condition~\cite{Sethi1996}
+\begin{equation}
+\begin{split}
+  N_{\rm flux} &= \tfrac12 N^{T}GN \le \frac{|\chi|}{24} = 40, \\
+  G &= \mathrm{diag}(1,h^{1,1},h^{1,1},h^{1,1},h^{1,1},1),
+\end{split}
+\label{eq:tad}
+\end{equation}
+with $N_1\equiv N_6\pmod 2$ so that the D3 charge $40-N_{\rm flux}$ is integral. Exact enumeration gives $347\,313$ admissible points, of which $26\,520$ saturate the bound at $N_{\rm flux}=40$ (Table~\ref{tab:lat}). Because the lattice is finite and small, the entire landscape can be scanned and each learned prediction compared with the exact answer.
+
+\textit{Loss function.} The loss is
+\begin{equation}
+\LAI(N)=\Ldata+\lambda_{\rm reg}\Lhh+\Eneg+\Ltop .
+\label{eq:LAI}
+\end{equation}
+The first term is $\Ldata=\sum_{i=1}^{12}(O_i-O_i^{\rm t})^2/\sigma_i^2$ over the observables of Table~\ref{tab:obs}.
+
+The second term is the no-boundary weight. In the Hartle--Hawking prescription~\cite{Hartle1983} the amplitude of a geometry is $\psi\propto e^{-S_{\rm eff}/2}$, and a maximum-a-posteriori objective contains $-\ln|\psi|^2=S_{\rm eff}$. The flux sector contributes $S_{\rm eff}=N_{\rm flux}$, so that $\Lhh=N_{\rm flux}$ and configurations with smaller flux energy are preferred. We use $\lambda_{\rm reg}=0.05$.
+
+The third term is the Casimir hinge. The foam cell has side $d=V_6^{1/6}$ with $V_6=T^{3/2}\lP^6$, so that $d=T^{1/4}\lP$, and its energy density is~\cite{Casimir1948,Bordag2001}
+\begin{equation}
+\ECas=-\frac{\pi^2\hbar c}{720\,d^4}\Bigl(1+\frac{\alpha_s}{\pi}\Bigr),\qquad \epsilon\equiv\frac{\ECas\lP^4}{\hbar c}=-\frac{c_\alpha}{T},
+\label{eq:cas}
+\end{equation}
+with $c_\alpha=(\pi^2/720)(1+\alpha_s/\pi)=0.01379$ for the two-loop value $\alpha_s(M_{\rm Pl})=0.01886$. The Kähler modulus is fixed by the gaugino-condensate condition $D_TW=0$ with $W=W_0+Ae^{-aT}$, which for real $T$ reads
+\begin{equation}
+\begin{split}
+  & W_0(N) = -Ae^{-aT}\Bigl(1+\frac{2aT}{3}\Bigr), \\
+  & W_0(N) = W_0^\star + \omega\cdot(N-N^\star),
+\end{split}
+\label{eq:kklt}
+\end{equation}
+with $A=1$, $a=\pi$ for an $SU(2)$ condensate, and $W_0^\star=-1.397\times10^{-4}$ corresponding to $T^\star=3.5$. A solution requires $W_0<0$. The foam cell cannot be smaller than the Planck length, which gives $T\ge1$, and the energy must lie below $\Emin=\epsilon(T_{\max})$ with $T_{\max}=4$, so that $\epsilon_{\min}=-3.448\times10^{-3}$. The hinge is
+\begin{equation}
+\Eneg=\Bigl[\frac{\max(0,\epsilon-\epsilon_{\min})}{\tau\,|\epsilon_{\min}|}\Bigr]^2 ,\quad \tau=0.05,
+\label{eq:eneg}
+\end{equation}
+and is set to $10^4$ outside the window $1\le T\le T_{\max}$. It vanishes when the constraint holds and grows quadratically with the violation.
+
+The fourth term fixes the topological sector. The dark gauge group $SU(3)$ is broken by an adjoint expectation value $\propto\mathrm{diag}(1,1,-2)$ to $H=SU(2)\times U(1)$. The vacuum manifold is $SU(3)/H=\mathbb{CP}^2$, and since $SU(3)$ is simply connected the exact homotopy sequence
+\begin{equation}
+\begin{split}
+  0 = \pi_2(SU(3)) &\to \pi_2(SU(3)/H) \\
+  &\to \pi_1(H) \to \pi_1(SU(3)) = 0
+\end{split}
+\label{eq:hom}
+\end{equation}
+gives $\pi_2(SU(3)/H)\cong\pi_1(SU(2)\times U(1))=\mathbb Z$~\cite{tHooft1974,Polyakov1974,Nakahara2003}. Stable defects are therefore labelled by an integer $n$, and the lightest neutral state $\chi^0$ of the octet is assigned to $n=1$. A $\mathbb Z_2$ dark parity acts on the octet and leaves $\pi_2$ unchanged. We identify $n(N)=N_1$, the flux quantum through the two-cycle that supports the dark gauge group, and set
+\begin{equation}
+\Ltop=\alpha_Q\,(n-n_0)^2,\qquad n_0=1,\ \alpha_Q=2 .
+\label{eq:top}
+\end{equation}
+
+\textit{Observables.} The twelve observables are functions of nine parameters $\theta=(M_0,\beta,\gamma,\delta,\eta,v_\Delta,y_\chi,g_d,m_{Z'})$. The octet masses are $M=M_0+\beta Y+\gamma[Y^2/4-I(I+1)]+\delta T_d+\eta T_d^2$, with an additional $y_\chi v_\Delta$ for the positively charged members, so that
+\begin{align}
+\begin{split}
+  M(\chi^0) &= M_0 + \beta - \tfrac72\gamma, \\
+  \Delta M_\pm &= y_\chi v_\Delta,\ \eta-\delta,
+\end{split} \\
+r_{21} &= 1+\frac{\delta+\eta+y_\chi v_\Delta}{M(\chi^0)}, &
+r_{31} &= 1+\frac{-\beta+\frac32\gamma}{M(\chi^0)}, \\
+&& r_{41} &= \frac{M_0}{M(\chi^0)} .
+\end{align}
+The flux enters the parameters through $\ln\theta_k=\ln\theta_k^\star+\tfrac12\delta_{k,g_d}\ln(T^\star/T)+\sum_aW_{ka}(N_a-N_a^\star)$, where the first correction is the relation $g_d^{-2}\propto T$ between the gauge coupling and the cycle volume, and $W_{ka}$ is a fixed matrix of entries of size $0.02$. The relic abundance is obtained by integrating the Boltzmann equation with co-annihilation through the full octet, $dY/dx=-\lambda x^{-2}(Y^2-Y_{\rm eq}^2)$, with $\langle\sigma v\rangle=Kg_d^4/m_{Z'}^2$~\cite{Griest1991,Gondolo1991}. The constant $K=4.13\times10^{-6}$ is fixed once by the benchmark. The self-interaction cross sections follow the velocity profile of the halo analyses~\cite{Tulin2018,Randall2008}, the dark acoustic scale follows $r_{\rm DAO}\propto g_d^8m_{Z'}^{-4}$ from kinetic decoupling~\cite{CyrRacine2016,Buckley2018}, and $\tau(\chi^+)$ is the two-body width into the dark Goldstone boson. The benchmark vacuum $N^\star=(1,-1,3,1,-2,1)$ with $N_{\rm flux}=16$ reproduces all targets with $\chi^2=0.013$ (Table~\ref{tab:obs}).
+
+\textit{Optimisation.} Descent in the flux variables uses the natural gradient~\cite{Amari1998,Martens2020}. For a Gaussian likelihood the Fisher matrix is the Gauss--Newton matrix $2J^TJ$, with $J=\partial r/\partial N$ the Jacobian of the normalised residuals, to which the curvature of the prior terms is added,
+\begin{equation}
+\begin{split}
+  N_{t+1} &= N_t - \eta\,\mathbf F^{-1}\nabla\LAI, \\
+  \mathbf F &= 2J^TJ + \lambda_{\rm reg}G + 2\alpha_Q e_1e_1^T + \varepsilon\mathbf 1 .
+\end{split}
+\label{eq:ng}
+\end{equation}
+The network is a surrogate $f_\phi:N\mapsto r$ of the residuals, with layers $6\!\to\!128\!\to\!128\!\to\!64\!\to\!12$, trained on $3600$ lattice points whose observables are computed by the Boltzmann solver; training minimises the squared error in units of $\sigma_i$ with the Adam optimiser~\cite{Kingma2014}. The surrogate supplies $\Ldata$ and the Jacobian in Eq.~(\ref{eq:ng}); the terms $\Lhh$, $\Eneg$ and $\Ltop$ are evaluated exactly from $N$. Real-valued iterates are projected back onto the tadpole ball and rounded to the lattice.
+
+\begin{table}[t]
+\caption{Flux lattice for $(h^{1,1},h^{2,1},\chi)=(2,482,-960)$.}
+\label{tab:lat}
+\begin{ruledtabular}
+\begin{tabular}{lr}
+Quantity & Value\\\hline
+Flux rank $2h^{1,1}+2$ & 6\\
+Tadpole bound $|\chi|/24$ & 40\\
+Admissible lattice points & 347\,313\\
+Points with $N_{\rm flux}=40$ & 26\,520\\
+Points with $T\in[1,4]$ and $W_0<0$ & 190\,030\\
+Of these with $n=1$ & 18\,869\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Observables at the benchmark vacuum $N^\star$ against targets $O^{\rm t}\pm\sigma$.}
+\label{tab:obs}
+\begin{ruledtabular}
+\begin{tabular}{lcc}
+Observable & Target & $N^\star$\\\hline
+$\Omega_\chi h^2$ & $0.1200\pm0.0012$ & $0.1199$\\
+$\sigma/m$ (10 km/s) [cm$^2$/g] & $0.47\pm0.09$ & $0.47$\\
+$\sigma/m$ (30 km/s) & $0.13\pm0.03$ & $0.13$\\
+$\sigma/m$ (1000 km/s) & $0.0044\pm0.0009$ & $0.0044$\\
+$M(\chi^0)$ [GeV] & $165.67\pm2.65$ & $165.67$\\
+$\Delta M_+$ [GeV] & $1.70\pm0.07$ & $1.70$\\
+$\Delta M_-$ [GeV] & $3.00\pm0.07$ & $3.00$\\
+$r_{21}$ & $1.089\pm0.005$ & $1.0887$\\
+$r_{31}$ & $1.163\pm0.006$ & $1.1630$\\
+$r_{41}$ & $1.260\pm0.008$ & $1.2596$\\
+$\log_{10}\tau(\chi^+)/{\rm s}$ & $-16.54\pm0.25$ & $-16.54$\\
+$r_{\rm DAO}$ [Mpc] & $2.3\pm0.4$ & $2.30$\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Exact vacuum census at $\chi^2\le12$ and learned selection.}
+\label{tab:vac}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+Cluster & Points & $N_{\rm best}$ & $\chi^2/N_{\rm obs}$\\\hline
+1 & 7 & $(1,-1,3,1,-2,1)$ & 0.001\\
+2 & 1 & $(1,-3,1,1,-3,3)$ & 0.953\\\hline
+$\chi^2_{\max}/N_{\rm obs}$ & 0.5, 1, 2, 4 & points: 3, 8, 34, 120 & clusters: 2, 2, 2, 3\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=18cm]{landscape.png}
+\caption{(a) Surrogate training loss. (b) Median $\LAI$ along the relaxed search for the natural gradient and plain gradient descent; the dotted line marks the vacuum threshold $\chi^2=12$. (c) Number of lattice points and connected clusters as the acceptance threshold is varied. (d) Projection of the lattice on $(N_2,N_3)$, coloured by $\log_{10}\chi^2$; circles mark vacua and the star marks $N^\star$.}
+\label{fig:res}
+\end{figure*}
+
+\textit{Results.} Scanning all $18\,869$ admissible points with $n=1$ gives eight vacua at $\chi^2\le12$ (Table~\ref{tab:vac}). They form two lattice-connected clusters, seven points around $N^\star$ and one isolated point at $N=(1,-3,1,1,-3,3)$ with $T=3.08$ and $N_{\rm flux}=25$. Relaxing the threshold to $\chi^2/N_{\rm obs}=4$ increases the count to $120$ points in three clusters, so the set of acceptable vacua is finite and grows slowly (Fig.~\ref{fig:res}c). The $26\,520$ points on the tadpole-saturating shell contain none of the vacua, which are all found at $N_{\rm flux}\le35$.
+
+The surrogate reaches a validation loss of $2.6\times10^{-4}$ in the compressed units of the target. Applied to the whole $n=1$ sector it selects seven points, all of which belong to the exact set, so that the precision is $1.00$ and the recall $0.875$; the missed point is the isolated cluster. The natural-gradient search started from $300$ random admissible lattice points ends in the exact vacuum set from all $300$, with a median of three iterations to reach $\LAI\le20$ and a median final $\LAI=0.73$. Plain gradient descent with step $4\times10^{-3}$ ends in the set from none of the $300$ starts after $80$ iterations, with a median final $\LAI=1.2\times10^{5}$ (Fig.~\ref{fig:res}b). Over step sizes from $10^{-5}$ to $10^{-2}$ the best result is $2$ of $60$ starts in $80$ iterations and $4$ of $60$ in $2000$. The difference reflects the conditioning of $\Ldata$ in the flux variables: the singular values of the residual Jacobian at $N^\star$ span $26$ to $0.28$, a condition number of $92$ (median $107$ over random starts), which $\mathbf F$ removes.
+
+\textit{Outlook.} The loss of Eq.~(\ref{eq:LAI}) turns vacuum selection into a well-posed optimisation whose accepted set is finite and can be checked exhaustively. The dark-sector predictions at the accepted vacua are testable. The mass splitting $\Delta M_+=1.70$~GeV and the ratios $r_{21}$, $r_{31}$, $r_{41}$ fix the spectrum at a lepton collider~\cite{FCCee2019}, and $r_{\rm DAO}=2.3$~Mpc fixes the acoustic scale in 21~cm surveys~\cite{SKA2015}. Each vacuum of Table~\ref{tab:vac} predicts a different value of these quantities. The same construction applies to any threefold whose flux rank and tadpole bound are known, and replacing the dark-sector observables by others changes only $\Ldata$. The script that reproduces every number runs in fifty seconds on one processor core and is deposited with the Supplemental Material~\cite{SM}.
+
+\begin{acknowledgments}
+The computational infrastructure, including neural network
+architectures and validation against analytical KKLT reference
+vacua, was developed and benchmarked independently on five
+hardware configurations (2$\times$ AMD EPYC 9654,
+2$\times$ Intel Xeon Gold 6438N, 1$\times$ NVIDIA A100).
+Also the author thanks members of the theoretical physics community
+at the Max Planck Institute for Gravitational Physics (AEI Potsdam)
+and the University of Bonn for constructive informal discussions.
+\end{acknowledgments}
+
+\section*{Code and Data Availability}
+\vspace{-0.5\baselineskip}
+\noindent
+Quick Running code is attachment as ancillary file and is also available on: \href{https://github.com/ahmed19999520-alt/Vacuum-Selection/tree/main/landscape%20pipeline}{landscape\_pipeline.py}, For detailed derivations see the Supplemental Material at
+[arXiv--Journal Website]. Full library are available at:
+\href{https://github.com/ahmed19999520-alt/Vacuum-Selection}{github.com/Vacuum-Selection}.
+\section*{Funding}
+\vspace{-0.5\baselineskip}
+\noindent
+This Article is part of SCOAP³ open-access agreement.
+
+\section*{Conflicts of Interest}
+\vspace{-0.5\baselineskip}
+\noindent
+The author declares no competing financial interests.
+
+\begin{thebibliography}{99}
+\bibitem{Bousso2000} R. Bousso and J. Polchinski, J. High Energy Phys. \textbf{06}, 006 (2000), \href{https://arxiv.org/abs/hep-th/0004134}{arXiv:hep-th/0004134}.
+\bibitem{Douglas2003} M. R. Douglas, J. High Energy Phys. \textbf{05}, 046 (2003), \href{https://arxiv.org/abs/hep-th/0303194}{arXiv:hep-th/0303194}.
+\bibitem{Denef2004} F. Denef and M. R. Douglas, J. High Energy Phys. \textbf{05}, 072 (2004), \href{https://arxiv.org/abs/hep-th/0404116}{arXiv:hep-th/0404116}.
+\bibitem{GKP2002} S. B. Giddings, S. Kachru, and J. Polchinski, Phys. Rev. D \textbf{66}, 106006 (2002), \href{https://arxiv.org/abs/hep-th/0105097}{arXiv:hep-th/0105097}.
+\bibitem{KKLT2003} S. Kachru, R. Kallosh, A. Linde, and S. P. Trivedi, Phys. Rev. D \textbf{68}, 046005 (2003), \href{https://arxiv.org/abs/hep-th/0301240}{arXiv:hep-th/0301240}.
+\bibitem{Weinberg1987} S. Weinberg, Phys. Rev. Lett. \textbf{59}, 2607 (1987).
+\bibitem{Demirtas2020} M. Demirtas, M. Kim, L. McAllister, and J. Moritz, Phys. Rev. Lett. \textbf{124}, 211603 (2020), \href{https://arxiv.org/abs/1912.10047}{arXiv:1912.10047}.
+\bibitem{He2017} Y.-H. He, Phys. Lett. B \textbf{774}, 564 (2017), \href{https://arxiv.org/abs/1706.02714}{arXiv:1706.02714}.
+\bibitem{Carifio2017} J. Carifio, J. Halverson, D. Krioukov, and B. D. Nelson, J. High Energy Phys. \textbf{09}, 157 (2017), \href{https://arxiv.org/abs/1707.00655}{arXiv:1707.00655}.
+\bibitem{Abel2014} S. Abel and J. Rizos, J. High Energy Phys. \textbf{08}, 010 (2014), \href{https://arxiv.org/abs/1404.7359}{arXiv:1404.7359}.
+\bibitem{Halverson2019} J. Halverson, B. Nelson, and F. Ruehle, J. High Energy Phys. \textbf{06}, 003 (2019), \href{https://arxiv.org/abs/1903.11616}{arXiv:1903.11616}.
+\bibitem{Ruehle2020} F. Ruehle, Phys. Rep. \textbf{839}, 1 (2020), \href{https://arxiv.org/abs/2006.16619}{arXiv:2006.16619}.
+\bibitem{Raissi2019} M. Raissi, P. Perdikaris, and G. E. Karniadakis, J. Comput. Phys. \textbf{378}, 686 (2019).
+\bibitem{Vafa2005} C. Vafa, \href{https://arxiv.org/abs/hep-th/0509212}{arXiv:hep-th/0509212}.
+\bibitem{Palti2019} E. Palti, Fortschr. Phys. \textbf{67}, 1900037 (2019), \href{https://arxiv.org/abs/1903.06239}{arXiv:1903.06239}.
+\bibitem{GellMann1962} M. Gell-Mann, Phys. Rev. \textbf{125}, 1067 (1962).
+\bibitem{Okubo1962} S. Okubo, Prog. Theor. Phys. \textbf{27}, 949 (1962).
+\bibitem{Tulin2018} S. Tulin and H.-B. Yu, Phys. Rep. \textbf{730}, 1 (2018), \href{https://arxiv.org/abs/1705.02358}{arXiv:1705.02358}.
+\bibitem{Spergel2000} D. N. Spergel and P. J. Steinhardt, Phys. Rev. Lett. \textbf{84}, 3760 (2000), \href{https://arxiv.org/abs/astro-ph/9909386}{arXiv:astro-ph/9909386}.
+\bibitem{Bullock2017} J. S. Bullock and M. Boylan-Kolchin, Annu. Rev. Astron. Astrophys. \textbf{55}, 343 (2017), \href{https://arxiv.org/abs/1707.04256}{arXiv:1707.04256}.
+\bibitem{Planck2020} N. Aghanim \textit{et al.} (Planck Collaboration), Astron. Astrophys. \textbf{641}, A6 (2020), \href{https://arxiv.org/abs/1807.06209}{arXiv:1807.06209}.
+\bibitem{Grimm2005} T. W. Grimm and J. Louis, Nucl. Phys. B \textbf{718}, 153 (2005), \href{https://arxiv.org/abs/hep-th/0412277}{arXiv:hep-th/0412277}.
+\bibitem{DeWolfe2005} O. DeWolfe, A. Giryavets, S. Kachru, and W. Taylor, J. High Energy Phys. \textbf{07}, 066 (2005), \href{https://arxiv.org/abs/hep-th/0505160}{arXiv:hep-th/0505160}.
+\bibitem{Sethi1996} S. Sethi, C. Vafa, and E. Witten, Nucl. Phys. B \textbf{480}, 213 (1996), \href{https://arxiv.org/abs/hep-th/9606122}{arXiv:hep-th/9606122}.
+\bibitem{Hartle1983} J. B. Hartle and S. W. Hawking, Phys. Rev. D \textbf{28}, 2960 (1983).
+\bibitem{Casimir1948} H. B. G. Casimir, Proc. K. Ned. Akad. Wet. \textbf{51}, 793 (1948).
+\bibitem{Bordag2001} M. Bordag, U. Mohideen, and V. M. Mostepanenko, Phys. Rep. \textbf{353}, 1 (2001), \href{https://arxiv.org/abs/quant-ph/0106045}{arXiv:quant-ph/0106045}.
+\bibitem{tHooft1974} G. 't Hooft, Nucl. Phys. B \textbf{79}, 276 (1974).
+\bibitem{Polyakov1974} A. M. Polyakov, JETP Lett. \textbf{20}, 194 (1974).
+\bibitem{Nakahara2003} M. Nakahara, \textit{Geometry, Topology and Physics}, 2nd ed. (IOP Publishing, Bristol, 2003).
+\bibitem{Amari1998} S.-I. Amari, Neural Comput. \textbf{10}, 251 (1998).
+\bibitem{Martens2020} J. Martens, J. Mach. Learn. Res. \textbf{21}, 1 (2020), \href{https://arxiv.org/abs/1412.1193}{arXiv:1412.1193}.
+\bibitem{Kingma2014} D. P. Kingma and J. Ba, \href{https://arxiv.org/abs/1412.6980}{arXiv:1412.6980}.
+\bibitem{Griest1991} K. Griest and D. Seckel, Phys. Rev. D \textbf{43}, 3191 (1991).
+\bibitem{Gondolo1991} P. Gondolo and G. Gelmini, Nucl. Phys. B \textbf{360}, 145 (1991).
+\bibitem{Randall2008} S. W. Randall, M. Markevitch, D. Clowe, A. H. Gonzalez, and M. Bradac, Astrophys. J. \textbf{679}, 1173 (2008), \href{https://arxiv.org/abs/0704.0261}{arXiv:0704.0261}.
+\bibitem{CyrRacine2016} F.-Y. Cyr-Racine, R. de Putter, A. Raccanelli, and K. Sigurdson, Phys. Rev. D \textbf{93}, 123527 (2016), \href{https://arxiv.org/abs/1512.05344}{arXiv:1512.05344}.
+\bibitem{Buckley2018} M. R. Buckley and A. H. G. Peter, Phys. Rep. \textbf{761}, 1 (2018), \href{https://arxiv.org/abs/1712.06615}{arXiv:1712.06615}.
+\bibitem{FCCee2019} A. Abada \textit{et al.} (FCC Collaboration), Eur. Phys. J. ST \textbf{228}, 261 (2019).
+\bibitem{SKA2015} L. Koopmans \textit{et al.}, PoS AASKA14, 001 (2015), \href{https://arxiv.org/abs/1505.07568}{arXiv:1505.07568}.
+\bibitem{SM} See Supplemental Material for the enumeration, solver verification, flux map, network and reproduction script.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,146 @@
+\documentclass[aps,prl,twocolumn,superscriptaddress,nofootinbib,longbibliography]{revtex4-2}
+\usepackage[utf8]{inputenc}
+\DeclareUnicodeCharacter{060C}{,}
+\usepackage{amsmath,amssymb,bm,booktabs,dcolumn,xcolor}
+\usepackage{xcolor}
+\usepackage{arabtex}
+\definecolor{crimson}{rgb}{0.86,0.08,0.24}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=false,       
+    citebordercolor=green,  
+    linkbordercolor=red!80!black,
+    urlbordercolor=teal,
+    pdfborder={0 0 1},       
+}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\Roman{table}}
+\newcommand{\lP}{\ell_{\mathrm P}}
+\newcommand{\LAI}{\mathcal{L}_{\mathrm{AI}}}
+\begin{document}
+\title{Supplemental Material for\\ `Neural Loss Function For Lattice Enumeration and Vacuum Selection on a Calabi-Yau Threefold''}
+\author{Ahmed Ali}
+\email[Correspondence: ]{ahmed.ali.mpi@hotmail.com}
+\affiliation{%
+    Current Research Affiliate in 
+    Quantum Gravity and Cosmology\\50674 Cologne, North Rhine-Westphalia, DE.}
+\thanks
+{$^{1}$ \quad Former Researcher at Max-Planck-Institut für Physik, \\ Boltzmannstraße 8، 85748 Garching bei München, DE \\ORCID: \href{https://orcid.org/0009-0007-8516-2621}{0009-0007-8516-2621}}
+
+\maketitle
+\setcounter{equation}{0}
+
+Equation numbers without a prefix refer to the main text. All numbers below are produced by \texttt{landscape\_pipeline.py} (fixed seed, double precision, one CPU core, about fifty seconds through Repository: \href{https://github.com/ahmed19999520-alt/Vacuum-Selection}{Vacuum-Selection}).
+
+\section{Lattice enumeration}
+The admissible set of Eq.~(1) is $\{N\in\mathbb Z^6:\ \tfrac12(N_1^2+N_6^2)+\sum_{a=2}^{5}N_a^2\le40,\ N_1\equiv N_6\ (\mathrm{mod}\ 2)\}$ for $h^{1,1}=2$. The integrality of the D3 charge $N_{\rm D3}=40-N_{\rm flux}$ requires $N_1^2+N_6^2$ to be even~\cite{Sethi1996}. The ranges are $|N_{1,6}|\le8$ and $|N_{2..5}|\le6$, and the box of $8.25\times10^6$ points is scanned in blocks. Table~\ref{tab:enum} lists the resulting counts. The shell $N_{\rm flux}=40$ corresponds to $N_{\rm D3}=0$.
+
+\begin{table}[b]
+\caption{Enumeration and constraint filtering.}
+\label{tab:enum}
+\begin{ruledtabular}
+\begin{tabular}{lr}
+Stage & Points\\\hline
+$N_{\rm flux}\le40$, parity & 347\,313\\
+$N_{\rm flux}=40$ & 26\,520\\
+$W_0<0$, $1\le T\le4$ ($E_{\rm neg}=0$) & 190\,030\\
+$n=N_1=1$ in addition & 18\,869\\
+$\chi^2\le12$ in addition & 8\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\section{Modulus root and Casimir window}
+For real $T$ and $K=-3\ln(T+\bar T)$ the condition $D_TW=\partial_TW+K_TW=0$ with $W=W_0+Ae^{-aT}$ gives $-aAe^{-aT}-\tfrac{3}{2T}(W_0+Ae^{-aT})=0$, which is Eq.~(4)~\cite{KKLT2003}. The right-hand side $g(T)=Ae^{-aT}(1+2aT/3)$ decreases monotonically from $A$ at $T=0$ to zero, so $T(W_0)$ is unique for $0<-W_0<A$ and is obtained by bisection on $[0,60]$ with eighty halvings. For $a=\pi$ and $T^\star=3.5$ one finds $W_0^\star=-1.3975\times10^{-4}$. The increments $\omega_a$ are drawn once from $\mathcal N(0,(4\times10^{-5})^2)$.
+
+The coefficient $c_\alpha=(\pi^2/720)(1+\alpha_s/\pi)$ in Eq.~(3) follows from the Casimir density of two polarisations between plates~\cite{Bordag2001}. The coupling $\alpha_s(M_{\rm Pl})=0.018861$ is obtained by integrating $d\alpha_s/d\ln\mu^2=-(\alpha_s^2/4\pi)(b_0+b_1\alpha_s/4\pi)$ with $b_0=11-2n_f/3$, $b_1=102-38n_f/3$, from $\alpha_s(M_Z)=0.1180$, using $n_f=5$ up to $m_t$ and $n_f=6$ above. This gives $c_\alpha=0.013790$, $\epsilon(T^\star)=-3.940\times10^{-3}$ and $\epsilon_{\min}=\epsilon(4)=-3.448\times10^{-3}$.
+
+\section{Flux-to-parameter map}
+The parameters are:\\ $\theta^\star=(208.67,-15,8,5,8,17,0.10,0.64,17.5)$ in the order $(M_0,\beta,\gamma,\delta,\eta,v_\Delta,y_\chi,g_d,m_{Z'})$, with masses and $v_\Delta$ in GeV. The matrix $W_{ka}$ is $9\times6$ with entries drawn from $\mathcal N(0,0.02^2)$. Using $\theta_k\to\theta_k^\star\exp[\sum_aW_{ka}(N_a-N_a^\star)]$ preserves the sign of $\beta$. The octet masses are
+\begin{align}
+  M(\chi^0,\chi^+,\chi^-,\chi^{++}) 
+  &= m_0 + \bigl(0,\ y_\chi v_\Delta,\ \eta-\delta, \\
+  &\qquad\qquad \delta+\eta+y_\chi v_\Delta\bigr), \\
+  M(\Sigma^0,\Sigma^-,\Sigma^+,\Lambda) 
+  &= M_0-2\gamma + \bigl(0,\ \eta-\delta, \\
+  &\qquad\qquad \delta+\eta+y_\chi v_\Delta\bigr)\ \text{and}\ M_0,
+\end{align}
+with $m_0=M_0+\beta-\tfrac72\gamma$. At $N^\star$ these are $165.67$, $167.37$, $168.67$, $180.37$, $192.67$, $195.67$, $207.37$, $208.67$~GeV. The number of effective degrees of freedom $g_{\rm eff}(x)=\sum_ig_i(M_i/m_0)^{3/2}e^{-(M_i/m_0-1)x}$ with $g_i=2$ for the four $\chi$ states and $1$ for the others takes the value $5.165$ at $x=25$.
+
+\section{Relic-density solver}
+With $Y_{\rm eq}=0.145\,(g_{\rm eff}/g_*)\,x^{3/2}e^{-x}$, $g_*=86.25$, and $\lambda=\sqrt{\pi/45}\sqrt{g_*}M_{\rm Pl}m_0\langle\sigma v\rangle$, the equation $dY/dx=-\lambda x^{-2}(Y^2-Y_{\rm eq}^2)$ is advanced on a grid uniform in $\ln x$ from $x=8$ to $120$ with $1500$ implicit steps~\cite{Griest1991,Gondolo1991}. Each step solves the quadratic $h\lambda'Y_{n+1}^2+Y_{n+1}-(Y_n+h\lambda'Y_{\rm eq}^2)=0$, where $h=\Delta\ln x$ and $\lambda'=\lambda/x_{n+1}$, in closed form, so the scheme is unconditionally stable and is evaluated for all points of a block simultaneously. The abundance is $\Omega h^2=2.755\times10^8\,(m_0/{\rm GeV})\,Y_\infty$. The normalisation $K$ in $\langle\sigma v\rangle=Kg_d^4/m_{Z'}^2$ is determined by requiring $\Omega h^2=0.1199$ at $N^\star$, giving $K=4.132\times10^{-6}$. An independent integration with the Radau method at relative tolerance $10^{-10}$ gives $0.11929$ at the same $K$, a difference of $0.5\%$ (Table~\ref{tab:solver}).
+
+\begin{table}[b]
+\caption{Solver verification at $N^\star$.}
+\label{tab:solver}
+\begin{ruledtabular}
+\begin{tabular}{lc}
+Method & $\Omega h^2$\\\hline
+Implicit, $1500$ steps & 0.1199\\
+Radau, rtol $10^{-10}$ & 0.11929\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\section{Observable definitions}
+The velocity dependence of $\sigma/m$ is a log-log interpolation through $(5,0.88)$, $(10,0.47)$, $(30,0.13)$, $(200,0.025)$, $(1000,0.0044)$, $(1500,0.0021)$ in (km/s, cm$^2$/g), multiplied by $M(\chi^0)/165.67$. The lifetime of $\chi^+$ is $\tau=\hbar/\Gamma$ with $\Gamma=g^2(16\pi M_+)^{-1}[1-(m_0+m_\phi)^2/M_+^2]^{3/2}$, $g=0.5$, $m_\phi=1$~GeV, and a sentinel $\log_{10}\tau=5$ is used when the channel is closed. The dark acoustic scale is $r_{\rm DAO}=2.3\,(g_d/0.64)^8(17.5/m_{Z'})^4$~Mpc. The targets and uncertainties are those of Table II of the main text.
+
+\section{Surrogate}
+The network has layers $6\to128\to128\to64\to12$ with $\tanh$ activations and $\mathcal N(0,1/n_{\rm in})$ initial weights. The input is $N/8$ and the output is $\operatorname{arcsinh}[(O_i-O_i^{\rm t})/\sigma_i]$, which compresses residuals that extend over several decades. Training uses Adam~\cite{Kingma2014} with learning rate $2\times10^{-3}$ and cosine decay to 2\%, batch size $256$, $1500$ epochs, on $3600$ points drawn uniformly from the lattice with $T\in[1,8]$, and $400$ points are held out. The held-out loss is $2.58\times10^{-4}$. Table~\ref{tab:scatter} gives the standard deviation of the error in units of $\sigma_i$ over the held-out set, which includes points far from the targets.
+
+\begin{table}[t]
+\caption{Surrogate error, in units of $\sigma_i$, on the held-out set.}
+\label{tab:scatter}
+\begin{ruledtabular}
+\begin{tabular}{lclc}
+Observable & Error & Observable & Error\\\hline
+$\Omega h^2$ & 2.98 & $r_{21}$ & 0.024\\
+$\sigma/m$ (10) & 0.0057 & $r_{31}$ & 0.032\\
+$\sigma/m$ (30) & 0.0053 & $r_{41}$ & 0.039\\
+$\sigma/m$ (1000) & 0.0054 & $\Delta M_+$ & 0.033\\
+$M(\chi^0)$ & 0.053 & $\Delta M_-$ & 0.132\\
+$\log_{10}\tau$ & 0.017 & $r_{\rm DAO}$ & 0.877\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+The selection reported in the main text applies the surrogate to all $18\,869$ points with $N_1=1$ and $E_{\rm neg}=0$, and accepts those with $\sum_ir_i^2\le12$. Seven points are selected, all in the exact set. The seven lie in three lattice-connected components because the surrogate omits the point that links two of them to the main cluster.
+
+\section{Natural-gradient search}
+The residual vector is $r=\sinh f_\phi(N/8)$. The Jacobian of the network follows by propagating through the layers, $J_f=W_4^T\,\mathrm{diag}(1-h_3^2)\,W_3^T\cdots$, and $J=\mathrm{diag}(\cosh f_\phi)\,J_f/8$. The gradient is $\nabla\LAI=2J^Tr+\lambda_{\rm reg}GN+2\alpha_Q(N_1-1)e_1$, and the Fisher matrix of Eq.~(10) is built from the same $J$, with $\varepsilon=10^{-3}$ and the step $\eta=0.7$~\cite{Amari1998,Martens2020}. After each step $N$ is rescaled onto the tadpole ball if $N_{\rm flux}>40$. Rounding to the lattice adjusts the coordinate nearest the parity rule when $N_1-N_6$ is odd. The starting points are $300$ admissible lattice points. Table~\ref{tab:search} lists the outcomes, including a scan of the step size for plain gradient descent on the first sixty starts.
+
+\begin{table}[t]
+\caption{Relaxed search. Hits count runs whose rounded endpoint lies in the exact vacuum set.}
+\label{tab:search}
+\begin{ruledtabular}
+\begin{tabular}{lcc}
+Method & Hits & Median final $\LAI$\\\hline
+Natural gradient, 80 iterations & 300/300 & 0.73\\
+Plain, $\eta=4\times10^{-3}$, 80 it. & 0/300 & $1.2\times10^{5}$\\
+Plain, $\eta=10^{-5}$ & 0/60 & 639\\
+Plain, $\eta=10^{-4}$ & 0/60 & 156\\
+Plain, $\eta=3\times10^{-4}$ & 0/60 & 57\\
+Plain, $\eta=10^{-3}$ & 2/60 & 30\\
+Plain, $\eta=3\times10^{-3}$ & 0/60 & $1.6\times10^{5}$\\
+Plain, $\eta=10^{-2}$ & 0/60 & $2.0\times10^{5}$\\
+Plain, $\eta=3\times10^{-4}$, 2000 it. & 4/60 & ---\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+All $300$ natural-gradient runs end at the benchmark point, which is the point of lowest $\chi^2$ in the exact census. The residual Jacobian at $N^\star$ has singular values $26.0$, $5.27$, $3.25$, $1.00$, $0.65$, $0.28$.
+
+\section{Reproduction}
+Running \texttt{python3} \href{https://github.com/ahmed19999520-alt/Vacuum-Selection/tree/main/landscape%20pipeline}{landscape\_pipeline.py} regenerates \texttt{results.json} and the figure, and \texttt{extra\_checks.py} regenerates the step-size scan and the conditioning numbers, Runtime: ~50 sec, Dependencies are NumPy, SciPy and Matplotlib through:\href{https://github.com/ahmed19999520-alt/Vacuum-Selection}{Vacuum-Selection library }.
+
+\begin{thebibliography}{9}
+\bibitem{Sethi1996} S. Sethi, C. Vafa, and E. Witten, Nucl. Phys. B \textbf{480}, 213 (1996), \href{https://arxiv.org/abs/hep-th/9606122}{arXiv:hep-th/9606122}.
+\bibitem{KKLT2003} S. Kachru, R. Kallosh, A. Linde, and S. P. Trivedi, Phys. Rev. D \textbf{68}, 046005 (2003), \href{https://arxiv.org/abs/hep-th/0301240}{arXiv:hep-th/0301240}.
+\bibitem{Bordag2001} M. Bordag, U. Mohideen, and V. M. Mostepanenko, Phys. Rep. \textbf{353}, 1 (2001), \href{https://arxiv.org/abs/quant-ph/0106045}{arXiv:quant-ph/0106045}.
+\bibitem{Griest1991} K. Griest and D. Seckel, Phys. Rev. D \textbf{43}, 3191 (1991).
+\bibitem{Gondolo1991} P. Gondolo and G. Gelmini, Nucl. Phys. B \textbf{360}, 145 (1991).
+\bibitem{Kingma2014} D. P. Kingma and J. Ba, \href{https://arxiv.org/abs/1412.6980}{arXiv:1412.6980}.
+\bibitem{Amari1998} S.-I. Amari, Neural Comput. \textbf{10}, 251 (1998).
+\bibitem{Martens2020} J. Martens, J. Mach. Learn. Res. \textbf{21}, 1 (2020), \href{https://arxiv.org/abs/1412.1193}{arXiv:1412.1193}.
+\end{thebibliography}
+\end{document}
