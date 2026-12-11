@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vacuum-selection"
+version = "1.0.0"
+description = "Exact lattice enumeration and learned vacuum selection on a Calabi-Yau threefold"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Ahmed Ali", email = "ahmed19999520@gmail.com"}]
+dependencies = ["numpy>=1.24", "scipy>=1.11", "matplotlib>=3.7"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+vacuum-selection = "vacuum_selection.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vacuum_selection*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
